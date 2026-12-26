@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>แบบฟอร์มลงทะเบียนเข้าร่วมโครงการ</title>
+  <!-- นำเข้า Tailwind CSS, Google Fonts (Prompt) และ SweetAlert2 -->
+  <script src="https://tailwindcss.com"></script>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    body {
+      font-family: 'Prompt', sans-serif;
+      background-color: #f3f4f6;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .header-gradient {
+      background: linear-gradient(90deg, #7c3aed 0%, #6d28d9 50%, #5b21b6 100%);
+    }
+    .btn-gradient {
+      background: linear-gradient(90deg, #8b5cf6 0%, #6d28d9 100%);
+    }
+    .btn-gradient:hover {
+      background: linear-gradient(90deg, #7c3aed 0%, #5b21b6 100%);
+    }
+    .input-box {
+      border: 1px solid #d1d5db;
+      border-radius: 0.75rem;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.9rem;
+      width: 100%;
+      background-color: #ffffff;
+      transition: all 0.2s;
+    }
+    .input-box:focus {
+      outline: none;
+      border-color: #7c3aed;
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
+    }
+    .input-gray-bg {
+      background-color: #f9fafb;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #374151;
+      margin-bottom: 0.35rem;
+    }
+    .req {
+      color: #ef4444;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center items-start sm:py-6">
+
+  <div class="w-full max-w-md bg-white sm:rounded-2xl shadow-lg overflow-hidden min-h-screen sm:min-h-fit">
+    <div class="header-gradient text-white px-5 py-4 shadow-sm">
+      <h1 class="text-lg font-medium tracking-wide">แบบฟอร์มลงทะเบียนเข้าร่วมโครงการ</h1>
+    </div>
+
+    <form id="regForm" class="p-5 space-y-4">
+      <div class="w-1/2 pr-1.5">
+        <label for="prefix">คำนำหน้าชื่อ <span class="req">*</span></label>
+        <select id="prefix" name="prefix" required class="input-box input-gray-bg text-gray-700">
+          <option value="" disabled selected>-- เลือกคำนำหน้า --</option>
+          <option value="นาย">นาย</option>
+          <option value="นาง">นาง</option>
+          <option value="นางสาว">นางสาว</option>
+          <option value="เด็กชาย">เด็กชาย</option>
+          <option value="เด็กหญิง">เด็กหญิง</option>
+          <option value="อื่นๆ">อื่นๆ</option>
+        </select>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="firstName">ชื่อ <span class="req">*</span></label>
+          <input type="text" id="firstName" name="firstName" required placeholder="กรอกชื่อจริง (ภาษาไทย)" class="input-box input-gray-bg">
+        </div>
+        <div>
+          <label for="lastName">นามสกุล <span class="req">*</span></label>
+          <input type="text" id="lastName" name="lastName" required placeholder="กรอกนามสกุล (ภาษาไทย)" class="input-box input-gray-bg">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="gender">เพศ <span class="req">*</span></label>
+          <select id="gender" name="gender" required class="input-box input-gray-bg text-gray-700">
+            <option value="" disabled selected>-- เลือกเพศ --</option>
+            <option value="ชาย">ชาย</option>
+            <option value="หญิง">หญิง</option>
+          </select>
+        </div>
+        <div>
+          <label for="age">อายุ (ปี) <span class="req">*</span></label>
+          <input type="number" id="age" name="age" min="1" max="120" required placeholder="พิมพ์เฉพาะตัวเลข" class="input-box input-gray-bg">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="phone">เบอร์ติดต่อ (มือถือ 10 หลัก) <span class="req">*</span></label>
+          <input type="tel" id="phone" name="phone" pattern="[0-9]{10}" maxlength="10" required placeholder="เช่น 0812345678" class="input-box input-gray-bg">
+        </div>
+        <div>
+          <label for="lineId">Line ID (ระบุถ้ามี)</label>
+          <input type="text" id="lineId" name="lineId" placeholder="ไม่บังคับกรอกข้อมูล" class="input-box input-gray-bg">
+        </div>
+      </div>
+
+      <div class="bg-gray-50/80 border border-gray-200 rounded-2xl p-4 space-y-3">
+        <div class="text-sm font-medium text-purple-700">ข้อมูลที่อยู่ปัจจุบัน</div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label for="subDistrict" class="text-xs">ตำบล <span class="req">*</span></label>
+            <input type="text" id="subDistrict" name="subDistrict" required placeholder="ตำบล" class="input-box text-xs py-2 px-2.5">
+          </div>
+          <div>
+            <label for="district" class="text-xs">อำเภอ <span class="req">*</span></label>
+            <input type="text" id="district" name="district" required placeholder="อำเภอ" class="input-box text-xs py-2 px-2.5">
+          </div>
+          <div>
+            <label for="province" class="text-xs">จังหวัด <span class="req">*</span></label>
+            <input type="text" id="province" name="province" required placeholder="จังหวัด" class="input-box text-xs py-2 px-2.5">
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-gray-50/80 border border-gray-200 rounded-2xl p-4">
+        <div class="flex items-start space-x-3">
+          <input type="checkbox" id="consent" name="consent" required class="mt-1 w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500 cursor-pointer">
+          <label for="consent" class="cursor-pointer mb-0">
+            <span class="block text-sm font-medium text-gray-800 mb-1">ยืนยันการสมัครเข้าร่วมโครงการ</span>
+            <span class="block text-xs text-gray-500 leading-relaxed font-normal">
+              ข้าพเจ้าได้รับทราบรายละเอียดและข้อกำหนดต่างๆ ของโครงการแล้ว ขอยืนยันความถูกต้องของข้อมูลตามที่ระบุในแบบฟอร์มรับสมัคร และยินยอมให้คณะทำงานของโครงการนำข้อมูลนี้ไปใช้เพื่อประกอบการประมวลผลข้อมูลในโครงการปฏิบัติวิปัสสนาสมาธิ ๔๕ ล้านนาทีเท่านั้น และจะไม่มีการนำไปเผยแพร่ หรือใช้เพื่อจุดประสงค์อื่น ๆ นอกเหนือจากโครงการนี้
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3 pt-2">
+        <button type="button" onclick="resetForm()" class="col-span-1 py-3 px-4 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-xl text-sm transition">
+          ยกเลิก
+        </button>
+        <button type="submit" id="submitBtn" class="col-span-2 py-3 px-4 btn-gradient text-white font-medium rounded-xl text-sm shadow-md transition flex justify-center items-center">
+          <span>ส่งข้อมูลลงทะเบียน</span>
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    // *** วาง Web App URL ที่ได้จาก Google Apps Script ตรงนี้ ***
+    const SCRIPT_URL = 'วาง_URL_ของคุณที่นี่';
+
+    function resetForm() {
+      Swal.fire({
+        title: 'ล้างข้อมูล?',
+        text: "คุณต้องการล้างข้อมูลที่กรอกไว้ทั้งหมดใช่หรือไม่",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#7c3aed',
+        cancelButtonColor: '#9ca3af',
+        confirmButtonText: 'ใช่, ล้างข้อมูล',
+        cancelButtonText: 'ไม่'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          document.getElementById('regForm').reset();
+        }
+      });
+    }
+
+    document.getElementById('phone').addEventListener('input', function (e) {
+      this.value = this.value.replace(/[^0-9]/g, '');
+    });
+
+    document.getElementById('regForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const phone = document.getElementById('phone').value;
+      if (phone.length !== 10) {
+        Swal.fire({
+          icon: 'error',
+          title: 'เบอร์โทรศัพท์ไม่ถูกต้อง',
+          text: 'กรุณากรอกเบอร์โทรศัพท์มือถือให้ครบ 10 หลัก',
+          confirmButtonColor: '#7c3aed'
+        });
+        return;
+      }
+
+      const submitBtn = document.getElementById('submitBtn');
+      const originalText = submitBtn.innerHTML;
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<svg class="animate-spin h-5 w-5 mr-2 text-white" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> กำลังบันทึก...';
+
+      const formData = {
+        prefix: document.getElementById('prefix').value,
+        firstName: document.getElementById('firstName').value.trim(),
+        lastName: document.getElementById('lastName').value.trim(),
+        gender: document.getElementById('gender').value,
+        age: document.getElementById('age').value,
+        phone: phone,
+        lineId: document.getElementById('lineId').value.trim(),
+        subDistrict: document.getElementById('subDistrict').value.trim(),
+        district: document.getElementById('district').value.trim(),
+        province: document.getElementById('province').value.trim(),
+        consent: document.getElementById('consent').checked
+      };
+
+      // ส่งข้อมูลผ่าน fetch API ไปยัง Google Apps Script
+      fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8', // ใช้ text/plain เพื่อเลี่ยงปัญหา CORS Preflight
+        },
+        body: JSON.stringify(formData)
+      })
+      .then(response => response.json())
+      .then(data => {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+
+        if (data.status === 'success') {
+          Swal.fire({
+            icon: 'success',
+            title: 'ลงทะเบียนสำเร็จ!',
+            text: data.message,
+            confirmButtonColor: '#7c3aed'
+          });
+          document.getElementById('regForm').reset();
+        } else {
+        Swal.fire({
+        icon: 'error',
+        title: 'เกิดข้อผิดพลาด',
+        text: data.message,
+        confirmButtonColor: '#7c3aed'
+        });
+        }
+        })
+        .catch(error => {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+        Swal.fire({
+        icon: 'error',
+        title: 'ไม่สามารถเชื่อมต่อระบบได้',
+        text: 'กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต หรือ URL ของระบบ',
+        confirmButtonColor: '#7c3aed'
+        });
+        });
+        });
