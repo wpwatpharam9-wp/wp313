@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>แบบฟอร์มลงทะเบียน วิทิสาสมาธิ 79 ล้านนาที</title>
-  <!-- ไลบรารีสำหรับตกแต่งและแจ้งเตือน -->
+  <title>แบบฟอร์มลงทะเบียนเข้าร่วมโครงการ</title>
   <script src="https://tailwindcss.com"></script>
   <link href="https://googleapis.com" rel="stylesheet">
   <script src="https://jsdelivr.net"></script>
@@ -51,18 +50,15 @@
 </head>
 <body class="min-h-screen flex justify-center items-start sm:py-6">
 
-  <!-- Container หลักรองรับทั้ง Mobile และ Web -->
   <div class="w-full max-w-md bg-white sm:rounded-2xl shadow-lg overflow-hidden min-h-screen sm:min-h-fit">
     
     <!-- ส่วนหัวพื้นหลังสีเหลือง ตัวอักษรสีดำ -->
     <div class="bg-yellow-400 px-5 py-4 shadow-sm">
-      <h1 class="text-lg font-medium tracking-wide text-black">แบบฟอร์มลงทะเบียน  วิทิสาสมาธิ 79 ล้านนาที</h1>
+      <h1 class="text-lg font-medium tracking-wide text-black">แบบฟอร์มลงทะเบียนเข้าร่วมโครงการ</h1>
     </div>
 
-    <!-- ส่วนฟอร์มกรอกข้อมูล -->
     <form id="regForm" class="p-5 space-y-4">
       
-      <!-- คำนำหน้าชื่อ -->
       <div class="w-1/2 pr-1.5">
         <label for="prefix">คำนำหน้าชื่อ <span class="req">*</span></label>
         <select id="prefix" name="prefix" required class="input-box input-gray-bg text-gray-700">
@@ -76,7 +72,6 @@
         </select>
       </div>
 
-      <!-- ชื่อ - นามสกุล -->
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label for="firstName">ชื่อ <span class="req">*</span></label>
@@ -88,7 +83,6 @@
         </div>
       </div>
 
-      <!-- เพศ - อายุ -->
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label for="gender">เพศ <span class="req">*</span></label>
@@ -104,7 +98,6 @@
         </div>
       </div>
 
-      <!-- เบอร์ติดต่อ - Line ID -->
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label for="phone">เบอร์ติดต่อ (มือถือ 10 หลัก) <span class="req">*</span></label>
@@ -116,7 +109,6 @@
         </div>
       </div>
 
-      <!-- กรอบข้อมูลที่อยู่ปัจจุบัน -->
       <div class="bg-gray-50/80 border border-gray-200 rounded-2xl p-4 space-y-3">
         <div class="text-sm font-medium text-purple-700">ข้อมูลที่อยู่ปัจจุบัน</div>
         <div class="grid grid-cols-3 gap-2.5">
@@ -135,7 +127,6 @@
         </div>
       </div>
 
-      <!-- กรอบยืนยันการสมัคร -->
       <div class="bg-gray-50/80 border border-gray-200 rounded-2xl p-4">
         <div class="flex items-start space-x-3">
           <input type="checkbox" id="consent" name="consent" required class="mt-1 w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500 cursor-pointer">
@@ -148,7 +139,6 @@
         </div>
       </div>
 
-      <!-- ปุ่มกดด้านล่าง -->
       <div class="grid grid-cols-3 gap-3 pt-2">
         <button type="button" onclick="resetForm()" class="col-span-1 py-3 px-4 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-xl text-sm transition">
           ยกเลิก
@@ -162,7 +152,7 @@
   </div>
 
   <script>
-    // *** นำ Web App URL จาก Google Apps Script มาวางแทนที่ข้อความด้านล่าง ***
+    // *** วาง Web App URL (ที่ลงท้ายด้วย /exec) ตรงนี้ ***
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby1es4Tysxcu2esOXIDuXS6brvfM776o9DbcqBZJ0jM61GQZ3Vmezrrt3UjXXRthtPe/exec';
 
     function resetForm() {
@@ -205,26 +195,23 @@
       submitBtn.disabled = true;
       submitBtn.innerHTML = '<svg class="animate-spin h-5 w-5 mr-2 text-white" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> กำลังบันทึก...';
 
-      const formData = {
-        prefix: document.getElementById('prefix').value,
-        firstName: document.getElementById('firstName').value.trim(),
-        lastName: document.getElementById('lastName').value.trim(),
-        gender: document.getElementById('gender').value,
-        age: document.getElementById('age').value,
-        phone: phone,
-        lineId: document.getElementById('lineId').value.trim(),
-        subDistrict: document.getElementById('subDistrict').value.trim(),
-        district: document.getElementById('district').value.trim(),
-        province: document.getElementById('province').value.trim(),
-        consent: document.getElementById('consent').checked
-      };
+      // จัดเตรียมข้อมูลแบบ URLSearchParams เพื่อส่งเข้า e.parameter ของ Google Apps Script
+      const formParams = new URLSearchParams();
+      formParams.append('prefix', document.getElementById('prefix').value);
+      formParams.append('firstName', document.getElementById('firstName').value.trim());
+      formParams.append('lastName', document.getElementById('lastName').value.trim());
+      formParams.append('gender', document.getElementById('gender').value);
+      formParams.append('age', document.getElementById('age').value);
+      formParams.append('phone', phone);
+      formParams.append('lineId', document.getElementById('lineId').value.trim());
+      formParams.append('subDistrict', document.getElementById('subDistrict').value.trim());
+      formParams.append('district', document.getElementById('district').value.trim());
+      formParams.append('province', document.getElementById('province').value.trim());
+      formParams.append('consent', document.getElementById('consent').checked);
 
       fetch(SCRIPT_URL, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'text/plain;charset=utf-8',
-        },
-        body: JSON.stringify(formData)
+        body: formParams
       })
       .then(response => response.json())
       .then(data => {
@@ -237,25 +224,25 @@
             title: 'ลงทะเบียนสำเร็จ!',
             text: data.message,
             confirmButtonColor: '#7c3aed'
-            });
-            document.getElementById('regForm').reset();
-            } else {
-            Swal.fire({
-            icon: 'error',
-            title: 'เกิดข้อผิดพลาด',
-            text: data.message,
-            confirmButtonColor: '#7c3aed'
-            });
-            }
-            })
-            .catch(error => {
-            submitBtn.disabled = false;
-            submitBtn.innerHTML = originalText;
-            Swal.fire({
-            icon: 'error',
-            title: 'ไม่สามารถเชื่อมต่อระบบได้',
-            text: 'กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต หรือ URL ของระบบ',
-            confirmButtonColor: '#7c3aed'
-            });
-            });
-            });
+          });
+          document.getElementById('regForm').reset();
+        } else {
+Swal.fire({
+icon: 'error',
+title: 'เกิดข้อผิดพลาด',
+text: data.message,
+confirmButtonColor: '#7c3aed'
+});
+}
+})
+.catch(error => {
+submitBtn.disabled = false;
+submitBtn.innerHTML = originalText;
+Swal.fire({
+icon: 'error',
+title: 'ไม่สามารถเชื่อมต่อระบบได้',
+text: 'รายละเอียด: ' + error.message,
+confirmButtonColor: '#7c3aed'
+});
+});
+});
