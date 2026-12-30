@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>จับเวลาทำวิทิสาสมาธิ 5 นาที</title>
+  <style>
+    @import url('https://googleapis.com');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Prompt', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      color: #f8fafc;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 3rem 2.5rem;
+      border-radius: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+      width: 90%;
+      max-width: 400px;
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      font-weight: 400;
+      color: #cbd5e1;
+      margin-bottom: 0.5rem;
+    }
+
+    .status {
+      font-size: 0.95rem;
+      color: #94a3b8;
+      margin-bottom: 2rem;
+      min-height: 1.5rem;
+    }
+
+    .timer-display {
+      font-size: 5rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      color: #f59e0b;
+      text-shadow: 0 0 25px rgba(245, 158, 11, 0.3);
+      margin-bottom: 2.5rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .controls {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+    }
+
+    button {
+      padding: 0.9rem 2rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    #startBtn {
+      background-color: #f59e0b;
+      color: #0f172a;
+      flex: 2;
+    }
+
+    #startBtn:hover:not(:disabled) {
+      background-color: #fbbf24;
+      transform: translateY(-2px);
+    }
+
+    #startBtn:disabled {
+      background-color: #475569;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    #resetBtn {
+      background-color: rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+      flex: 1;
+    }
+
+    #resetBtn:hover {
+      background-color: rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>สาขา 313 วัขรญาณ วัดพระราม ๙</h1>
+    <h1>ทำวิทิสาสมาธิ 5 นาที</h1>
+    <div class="status" id="statusText">กด "เริ่ม" เพื่อฟังเสียงระฆังและเริ่มทำสมาธิ</div>
+    <div class="timer-display" id="timer">5:00</div> 
+	  <!-- เดิม  5:00 -->
+    <div class="controls">
+      <button id="startBtn">เริ่ม</button>
+      <button id="resetBtn">Reset</button>
+    </div>
+  </div>
+
+  <script>
+    const DURATION = 5 * 60; // 10 วินาที)
+    //const DURATION = 5 * 60; // 5 นาที (300 วินาที)
+    let timeLeft = DURATION;
+    let timerInterval = null;
+    let isRunning = false;
+    let audioCtx = null;
+
+    const timerDisplay = document.getElementById('timer');
+    const statusText = document.getElementById('statusText');
+    const startBtn = document.getElementById('startBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    // ฟังก์ชันสังเคราะห์เสียงระฆังทิเบต (Tibetan Singing Bowl)
+    function playTibetanBell() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      const now = audioCtx.currentTime;
+      const duration = 6.5; // เสียงกังวานนาน 6.5 วินาที
+
+      // ความถี่หลักและความถี่ฮาร์มอนิกของระฆังทิเบต
+      const harmonics = [
+        { freq: 220, gain: 0.45 },   // เสียงทุ้มหลัก (A3)
+        { freq: 615, gain: 0.25 },   // โอเวอร์โทน 1
+        { freq: 1180, gain: 0.12 },  // โอเวอร์โทน 2
+        { freq: 1890, gain: 0.05 }   // โอเวอร์โทน 3 (เสียงใสกังวาน)
+      ];
+
+      harmonics.forEach(h => {
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(h.freq, now);
+
+        // ค่อยๆ ดังขึ้นเล็กน้อยตอนเคาะ (Attack) และค่อยๆ จางหายไป (Decay)
+        gainNode.gain.setValueAtTime(0.001, now);
+        gainNode.gain.linearRampToValueAtTime(h.gain, now + 0.08);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration);
+      });
+    }
+
+    // อัปเดตตัวเลขบนหน้าจอ
+    function updateDisplay() {
+      const minutes = Math.floor(timeLeft / 60);
+      const seconds = timeLeft % 60;
+      timerDisplay.textContent = 
+        `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    }
+
+    // ปุ่มเริ่มจับเวลา
+    startBtn.addEventListener('click', () => {
+      if (isRunning) return;
+
+      // หากเวลาหมดแล้วให้รีเซ็ตก่อนเริ่มใหม่
+      if (timeLeft <= 0) {
+        timeLeft = DURATION;
+        updateDisplay();
+      }
+
+      isRunning = true;
+      startBtn.disabled = true;
+      statusText.textContent = 'กำลังทำสมาธิ... พุทโธ พุทโธ พุทโธ ';
+      
+      // เล่นเสียงระฆังทันทีที่กดเริ่ม
+      playTibetanBell();
+
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        updateDisplay();
+
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          isRunning = false;
+          startBtn.disabled = false;
+          startBtn.textContent = 'เริ่มใหม่';
+          statusText.textContent = 'ครบ 5 นาทีแล้ว';
+          
+          // เล่นเสียงระฆังอีกครั้งเมื่อครบ 00:00
+          playTibetanBell();
+        }
+      }, 1000);
+    });
+
+    // ปุ่ม Reset
+    resetBtn.addEventListener('click', () => {
+      clearInterval(timerInterval);
+      isRunning = false;
+      timeLeft = DURATION;
+      updateDisplay();
+      startBtn.disabled = false;
+      startBtn.textContent = 'เริ่ม';
+      statusText.textContent = 'กด "เริ่ม" เพื่อฟังเสียงระฆังและเริ่มทำสมาธิ';
+    });
+  </script>
+</body>
+</html>
